@@ -80,6 +80,7 @@ npm test
 - ProductCard render, press, favorite
 - products slice success / fail
 - favorites and cart reducers
+- cart and favorites drop ids that are no longer in the catalog
 
 I also run `npx tsc --noEmit` and `npm run lint`.
 

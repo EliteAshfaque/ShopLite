@@ -17,7 +17,8 @@ export function ProductImage({
   style,
   resizeMode = 'cover',
 }: ProductImageProps) {
-  const [failed, setFailed] = useState(false);
+  const [failedUri, setFailedUri] = useState<string | null>(null);
+  const failed = failedUri === uri;
 
   if (failed || !uri) {
     return (
@@ -38,7 +39,7 @@ export function ProductImage({
       resizeMode={resizeMode}
       accessibilityIgnoresInvertColors
       accessibilityLabel={accessibilityLabel}
-      onError={() => setFailed(true)}
+      onError={() => setFailedUri(uri)}
     />
   );
 }
