@@ -67,6 +67,10 @@ redux-persist, whitelist `favorites` and `cart` only. AsyncStorage on native, lo
 
 No login, no payments, no API keys in the repo. Product payload is checked at runtime in `isProduct` before the UI uses it. Favorites and cart IDs stay on the device.
 
+### Errors and edge cases
+
+Failed product images fall back to a placeholder (`ProductImage`). Cart and favorites drop IDs that are not in the latest catalog after a successful refresh. If AsyncStorage fails on startup, the app shows retry/continue instead of crashing.
+
 ### Testing
 
 ```bash

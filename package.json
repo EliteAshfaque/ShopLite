@@ -1,6 +1,11 @@
 {
   "name": "shoplite",
   "version": "1.0.0",
+  "description": "Expo catalog app for the React Native interview assignment.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/EliteAshfaque/ShopLite.git"
+  },
   "main": "expo-router/entry",
   "dependencies": {
     "@expo/ui": "~58.2.1",
