@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getErrorMessage } from '@/utils/getErrorMessage';
 
 let lastPersistError: string | null = null;
+let persistWritesBlocked = false;
 
 export function takePersistStorageError(): string | null {
   const message = lastPersistError;
@@ -10,7 +11,12 @@ export function takePersistStorageError(): string | null {
   return message;
 }
 
-function recordPersistError(error: unknown) {
+export function arePersistWritesBlocked(): boolean {
+  return persistWritesBlocked;
+}
+
+function recordPersistReadError(error: unknown) {
+  persistWritesBlocked = true;
   lastPersistError = getErrorMessage(error);
 }
 
@@ -23,30 +29,30 @@ export const persistStorage = {
     try {
       return await AsyncStorage.getItem(key);
     } catch (error) {
-      recordPersistError(error);
+      recordPersistReadError(error);
       return null;
     }
   },
   setItem: async (key: string, value: string) => {
-    if (typeof window === 'undefined') {
+    if (typeof window === 'undefined' || persistWritesBlocked) {
       return;
     }
 
     try {
       await AsyncStorage.setItem(key, value);
     } catch (error) {
-      recordPersistError(error);
+      recordPersistReadError(error);
     }
   },
   removeItem: async (key: string) => {
-    if (typeof window === 'undefined') {
+    if (typeof window === 'undefined' || persistWritesBlocked) {
       return;
     }
 
     try {
       await AsyncStorage.removeItem(key);
     } catch (error) {
-      recordPersistError(error);
+      recordPersistReadError(error);
     }
   },
 };
