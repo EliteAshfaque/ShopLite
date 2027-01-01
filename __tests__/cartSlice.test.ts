@@ -44,10 +44,23 @@ describe('cart slice', () => {
     expect(updated.items).toEqual([]);
   });
 
-  it('drops cart lines that are no longer in the catalog', () => {
+  it('drops cart lines that are no longer in the live catalog', () => {
     const added = cartReducer(undefined, addToCart('99'));
-    const synced = cartReducer(added, loadProducts.fulfilled(catalog, '', undefined));
+    const synced = cartReducer(
+      added,
+      loadProducts.fulfilled({ products: catalog, source: 'live' }, '', undefined),
+    );
 
     expect(synced.items).toEqual([]);
+  });
+
+  it('keeps cart lines when the catalog came from backup data', () => {
+    const added = cartReducer(undefined, addToCart('99'));
+    const synced = cartReducer(
+      added,
+      loadProducts.fulfilled({ products: catalog, source: 'backup' }, '', undefined),
+    );
+
+    expect(synced.items).toEqual([{ productId: '99', quantity: 1 }]);
   });
 });

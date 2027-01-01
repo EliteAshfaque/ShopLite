@@ -36,10 +36,23 @@ describe('favorites slice', () => {
     expect(removed.ids).toEqual([]);
   });
 
-  it('removes favorite ids that are no longer in the catalog', () => {
+  it('removes favorite ids that are no longer in the live catalog', () => {
     const added = favoritesReducer(undefined, toggleFavorite('99'));
-    const synced = favoritesReducer(added, loadProducts.fulfilled(catalog, '', undefined));
+    const synced = favoritesReducer(
+      added,
+      loadProducts.fulfilled({ products: catalog, source: 'live' }, '', undefined),
+    );
 
     expect(synced.ids).toEqual([]);
+  });
+
+  it('keeps favorite ids when the catalog came from backup data', () => {
+    const added = favoritesReducer(undefined, toggleFavorite('99'));
+    const synced = favoritesReducer(
+      added,
+      loadProducts.fulfilled({ products: catalog, source: 'backup' }, '', undefined),
+    );
+
+    expect(synced.ids).toEqual(['99']);
   });
 });

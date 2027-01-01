@@ -24,14 +24,26 @@ describe('products slice', () => {
   });
 
   it('stores products when the request succeeds', async () => {
-    jest.mocked(fetchProducts).mockResolvedValue(catalog);
+    jest.mocked(fetchProducts).mockResolvedValue({ products: catalog, source: 'live' });
 
     const store = configureStore({ reducer: { products: productsReducer } });
     await store.dispatch(loadProducts());
 
     expect(store.getState().products.items).toEqual(catalog);
+    expect(store.getState().products.source).toBe('live');
     expect(store.getState().products.status).toBe('succeeded');
     expect(store.getState().products.error).toBeNull();
+  });
+
+  it('records backup catalog metadata when fallback data is used', async () => {
+    jest.mocked(fetchProducts).mockResolvedValue({ products: catalog, source: 'backup' });
+
+    const store = configureStore({ reducer: { products: productsReducer } });
+    await store.dispatch(loadProducts());
+
+    expect(store.getState().products.items).toEqual(catalog);
+    expect(store.getState().products.source).toBe('backup');
+    expect(store.getState().products.status).toBe('succeeded');
   });
 
   it('stores the error when the request fails', async () => {

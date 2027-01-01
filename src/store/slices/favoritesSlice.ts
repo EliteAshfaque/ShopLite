@@ -1,5 +1,6 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
+import { catalogIdsFromLoad } from '@/types/catalog';
 import { loadProducts } from '@/store/slices/productsSlice';
 
 interface FavoritesState {
@@ -29,7 +30,11 @@ const favoritesSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder.addCase(loadProducts.fulfilled, (state, action) => {
-      const catalogIds = new Set(action.payload.map((product) => product.id));
+      if (action.payload.source !== 'live') {
+        return;
+      }
+
+      const catalogIds = catalogIdsFromLoad(action.payload);
       state.ids = state.ids.filter((id) => catalogIds.has(id));
     });
   },

@@ -1,19 +1,21 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 
 import { fetchProducts } from '@/services/productService';
-import type { Product } from '@/types/product';
+import type { CatalogLoadResult, CatalogSource } from '@/types/catalog';
 import { getErrorMessage } from '@/utils/getErrorMessage';
 
 type RequestStatus = 'idle' | 'loading' | 'succeeded' | 'failed';
 
 interface ProductsState {
-  items: Product[];
+  items: CatalogLoadResult['products'];
+  source: CatalogSource | null;
   status: RequestStatus;
   error: string | null;
 }
 
 const initialState: ProductsState = {
   items: [],
+  source: null,
   status: 'idle',
   error: null,
 };
@@ -41,7 +43,8 @@ const productsSlice = createSlice({
       })
       .addCase(loadProducts.fulfilled, (state, action) => {
         state.status = 'succeeded';
-        state.items = action.payload;
+        state.items = action.payload.products;
+        state.source = action.payload.source;
       })
       .addCase(loadProducts.rejected, (state, action) => {
         state.status = 'failed';
