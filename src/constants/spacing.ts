@@ -30,6 +30,13 @@ export const shadows = {
     shadowRadius: 12,
     elevation: 3,
   },
+  product: {
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.09,
+    shadowRadius: 22,
+    elevation: 5,
+  },
   header: {
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 1 },

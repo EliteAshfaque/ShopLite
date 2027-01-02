@@ -1,8 +1,11 @@
 import { useState } from 'react';
-import { Image, StyleSheet, View, type ImageStyle, type StyleProp } from 'react-native';
+import { StyleSheet, View, type ImageStyle, type StyleProp } from 'react-native';
+import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 
 import { colors } from '@/constants/colors';
+
+const IMAGE_PLACEHOLDER = '#ECECF0';
 
 interface ProductImageProps {
   uri: string;
@@ -36,8 +39,9 @@ export function ProductImage({
     <Image
       source={{ uri }}
       style={style}
-      resizeMode={resizeMode}
-      accessibilityIgnoresInvertColors
+      contentFit={resizeMode === 'center' ? 'contain' : resizeMode}
+      transition={280}
+      cachePolicy="memory-disk"
       accessibilityLabel={accessibilityLabel}
       onError={() => setFailedUri(uri)}
     />
@@ -48,6 +52,6 @@ const styles = StyleSheet.create({
   placeholder: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#ECECF0',
+    backgroundColor: IMAGE_PLACEHOLDER,
   },
 });

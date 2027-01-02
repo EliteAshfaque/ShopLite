@@ -13,6 +13,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CatalogShell } from '@/components/CatalogShell';
 import { ProductImage } from '@/components/ProductImage';
+import { ProductImageScrim } from '@/components/ProductImageScrim';
+import { ProductPriceTag } from '@/components/ProductPriceTag';
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorView } from '@/components/ErrorView';
 import { LoadingView } from '@/components/LoadingView';
@@ -28,6 +30,8 @@ import { addToCart } from '@/store/slices/cartSlice';
 import { toggleFavorite } from '@/store/slices/favoritesSlice';
 import { formatPrice } from '@/utils/formatPrice';
 import { goBackOrHome } from '@/utils/navigation';
+
+const IMAGE_PLACEHOLDER = '#ECECF0';
 
 export function ProductDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -104,17 +108,16 @@ export function ProductDetailsScreen() {
         <View style={styles.header}>
           <Pressable
             onPress={goBackOrHome}
-            style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
+            style={({ pressed }) => [styles.headerIcon, pressed && styles.pressed]}
             accessibilityRole="button"
             accessibilityLabel="Go back"
             accessibilityHint="Returns to the previous screen"
           >
-            <Ionicons name="chevron-back" size={28} color={colors.primary} />
+            <Ionicons name="chevron-back" size={24} color={colors.primaryText} />
           </Pressable>
-          <View style={styles.headerSpacer} />
           <Pressable
             onPress={handleToggleFavorite}
-            style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
+            style={({ pressed }) => [styles.headerIcon, pressed && styles.pressed]}
             accessibilityRole="button"
             accessibilityLabel={
               isFavorite ? 'Remove from favorites' : 'Add to favorites'
@@ -123,7 +126,7 @@ export function ProductDetailsScreen() {
           >
             <Ionicons
               name={isFavorite ? 'heart' : 'heart-outline'}
-              size={26}
+              size={22}
               color={colors.favorite}
             />
           </Pressable>
@@ -136,16 +139,25 @@ export function ProductDetailsScreen() {
           showsVerticalScrollIndicator={false}
         >
           <View style={[styles.layout, isWide && styles.layoutWide]}>
-            <View style={[styles.imageWrap, isWide && styles.imageWrapWide]}>
-              <ProductImage
-                uri={product.image}
-                style={styles.image}
-                accessibilityLabel={`${product.name} image`}
-              />
+            <View style={[styles.mediaColumn, isWide && styles.mediaColumnWide]}>
+              <View
+                style={[
+                  styles.imageStage,
+                  isWide ? styles.imageStageWide : styles.imageStageMobile,
+                ]}
+              >
+                <ProductImage
+                  uri={product.image}
+                  style={styles.image}
+                  accessibilityLabel={`${product.name} image`}
+                />
+                <ProductImageScrim />
+              </View>
             </View>
-            <View style={[styles.details, isWide && styles.detailsWide]}>
+            <View style={[styles.copyColumn, isWide && styles.copyColumnWide]}>
               <Text style={styles.name}>{product.name}</Text>
-              <Text style={styles.price}>{formatPrice(product.price)}</Text>
+              <ProductPriceTag label={formatPrice(product.price)} size="lg" />
+              <Text style={styles.sectionLabel}>About this product</Text>
               <Text style={styles.description}>{product.description}</Text>
               {isWide ? (
                 <Pressable
@@ -207,17 +219,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
+    paddingBottom: spacing.xs,
     backgroundColor: colors.surface,
   },
-  headerSpacer: {
-    flex: 1,
-  },
-  iconButton: {
-    width: componentHeights.iconButton,
-    height: componentHeights.iconButton,
+  headerIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: colors.background,
   },
   scrollContent: {
     paddingBottom: spacing.xxl,
@@ -238,27 +249,42 @@ const styles = StyleSheet.create({
     width: '100%',
     alignSelf: 'center',
   },
-  imageWrap: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.lg,
+  mediaColumn: {
+    width: '100%',
   },
-  imageWrapWide: {
-    flex: 1.1,
-    paddingHorizontal: 0,
-    paddingTop: 0,
+  mediaColumnWide: {
+    flex: 1.05,
+  },
+  imageStage: {
+    width: '100%',
+    aspectRatio: 1,
+    backgroundColor: IMAGE_PLACEHOLDER,
+    overflow: 'hidden',
+  },
+  imageStageMobile: {
+    marginHorizontal: spacing.lg,
+    marginTop: spacing.sm,
+    borderRadius: radius.xl,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
+    ...shadows.product,
+  },
+  imageStageWide: {
+    borderRadius: radius.xl,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
+    ...shadows.product,
   },
   image: {
     width: '100%',
-    aspectRatio: 1,
-    borderRadius: radius.lg,
-    backgroundColor: colors.background,
+    height: '100%',
   },
-  details: {
+  copyColumn: {
     paddingHorizontal: spacing.lg,
+    paddingTop: spacing.xl,
     gap: spacing.md,
   },
-  detailsWide: {
+  copyColumnWide: {
     flex: 1,
     paddingHorizontal: 0,
     paddingTop: spacing.sm,
@@ -268,34 +294,37 @@ const styles = StyleSheet.create({
     fontWeight: typography.weight.bold,
     color: colors.primaryText,
     lineHeight: typography.lineHeight.xl,
-    letterSpacing: -0.4,
   },
-  price: {
-    fontSize: typography.size.xl,
-    fontWeight: typography.weight.bold,
-    color: colors.primary,
-    letterSpacing: -0.3,
+  sectionLabel: {
+    marginTop: spacing.sm,
+    fontSize: typography.size.xs,
+    fontWeight: typography.weight.semibold,
+    color: colors.secondaryText,
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
   },
   description: {
     fontSize: typography.size.md,
     color: colors.primaryText,
     lineHeight: typography.lineHeight.lg,
-    marginTop: spacing.xs,
   },
   footer: {
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
     paddingBottom: spacing.lg,
     backgroundColor: colors.surface,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
   },
   cta: {
     minHeight: componentHeights.button,
-    borderRadius: radius.xl,
+    borderRadius: radius.lg,
     backgroundColor: colors.primary,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.sm,
+    marginTop: spacing.md,
     ...shadows.card,
   },
   ctaAdded: {
@@ -305,7 +334,6 @@ const styles = StyleSheet.create({
     color: colors.surface,
     fontSize: typography.size.md,
     fontWeight: typography.weight.semibold,
-    letterSpacing: 0.2,
   },
   pressed: {
     opacity: 0.9,

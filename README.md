@@ -39,7 +39,7 @@ Stack: Expo Router, Redux Toolkit, redux-persist, AsyncStorage, Axios, Jest, ESL
 
 One Redux store, three slices. I would not use Context for this.
 
-`products` loads the catalog through `loadProducts` (`createAsyncThunk` + `extraReducers`). That thunk calls `fetchProducts()` in `src/services/productService.ts`. Catalog is not persisted — pull to refresh / the web refresh button reloads it.
+`products` loads the catalog through `loadProducts` (`createAsyncThunk` + `extraReducers`). That thunk calls `fetchProducts()` in `src/services/productService.ts`, which tags each result as `live` (API) or `backup` (local JSON). Catalog is not persisted — pull to refresh / the web refresh button reloads it. Cart and favorites only reconcile against a **live** catalog so a network fallback does not wipe saved data.
 
 `favorites` and `cart` are normal reducers (`toggleFavorite`, `addToCart`, `setQuantity`).
 
@@ -57,7 +57,7 @@ Wide web (1024+) gets a sidebar. Below that it is the bottom tabs.
 
 ### Persistence
 
-redux-persist, whitelist `favorites` and `cart` only. AsyncStorage on native, localStorage on web.
+redux-persist, whitelist `favorites` and `cart` only. AsyncStorage on native, localStorage on web. If a storage **read** fails on startup, writes are blocked until the app reloads successfully, so an empty rehydrate cannot overwrite valid data.
 
 ### Performance
 
@@ -69,7 +69,7 @@ No login, no payments, no API keys in the repo. Product payload is checked at ru
 
 ### Errors and edge cases
 
-Failed product images fall back to a placeholder (`ProductImage`). Cart and favorites drop IDs that are not in the latest catalog after a successful refresh. If AsyncStorage fails on startup, the app shows retry/continue instead of crashing.
+Failed product images fall back to a placeholder (`ProductImage`). Cart and favorites drop stale IDs only after a **live** catalog load. Backup catalog data shows a banner on the product list. If AsyncStorage fails on startup, the app shows retry (full reload) / continue instead of crashing.
 
 ### Testing
 
@@ -78,11 +78,13 @@ npm test
 ```
 
 - ProductCard render, press, favorite
-- products slice success / fail
+- products slice success / fail (including `live` vs `backup` metadata)
 - favorites and cart reducers
-- cart and favorites drop ids that are no longer in the catalog
+- cart and favorites reconcile only on live catalog loads; backup loads keep persisted ids
+- favorites written to AsyncStorage via redux-persist
+- product grid cell width for one-column, two-column, and odd row counts
 
-I also run `npx tsc --noEmit` and `npm run lint`.
+I also run `npm run typecheck` and `npm run lint`.
 
 ## API
 
@@ -90,7 +92,7 @@ I also run `npx tsc --noEmit` and `npm run lint`.
 
 `{ id, name, description, price, image }[]`
 
-That URL was 404 while I was building this. The brief allows a local sample, so on failure I load `src/services/recoveredCatalog.json`. If that is also invalid you get the error screen with retry.
+The assignment mock URL was returning 404 while I was building this. With network available, the app tries that URL first, then the same catalog JSON on GitHub, and tags the result as **live** (no banner). Only when every network fetch fails does it load bundled `recoveredCatalog.json` as **backup** and show the offline notice. If that file is also invalid you get the error screen with retry.
 
 Deep link scheme is `myshoplite` in `app.json`.
 
