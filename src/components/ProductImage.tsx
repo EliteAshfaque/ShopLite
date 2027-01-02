@@ -1,17 +1,33 @@
 import { useState } from 'react';
 import { StyleSheet, View, type ImageStyle, type StyleProp } from 'react-native';
-import { Image } from 'expo-image';
+import { Image, type ImageContentFit } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 
 import { colors } from '@/constants/colors';
 
 const IMAGE_PLACEHOLDER = '#ECECF0';
 
+type ResizeMode = 'cover' | 'contain' | 'stretch' | 'repeat' | 'center';
+
 interface ProductImageProps {
   uri: string;
   accessibilityLabel: string;
   style?: StyleProp<ImageStyle>;
-  resizeMode?: 'cover' | 'contain' | 'stretch' | 'repeat' | 'center';
+  resizeMode?: ResizeMode;
+}
+
+function toContentFit(resizeMode: ResizeMode): ImageContentFit {
+  switch (resizeMode) {
+    case 'contain':
+    case 'center':
+      return 'contain';
+    case 'stretch':
+      return 'fill';
+    case 'repeat':
+      return 'none';
+    default:
+      return 'cover';
+  }
 }
 
 export function ProductImage({
@@ -39,7 +55,7 @@ export function ProductImage({
     <Image
       source={{ uri }}
       style={style}
-      contentFit={resizeMode === 'center' ? 'contain' : resizeMode}
+      contentFit={toContentFit(resizeMode)}
       transition={280}
       cachePolicy="memory-disk"
       accessibilityLabel={accessibilityLabel}
