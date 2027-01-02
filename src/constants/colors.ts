@@ -10,4 +10,9 @@ export const colors = {
   border: '#E5E5EA',
   favorite: '#FF3B5C',
   placeholder: '#AEAEB2',
+  warningSurface: '#FFF8E6',
+  warningBorder: '#FFD666',
+  warningText: '#8C6D1F',
+  infoSurface: '#F0F6FF',
+  infoBorder: '#C7DCFF',
 } as const;

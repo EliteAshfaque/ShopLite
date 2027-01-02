@@ -3,6 +3,7 @@ import { Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppHeader } from '@/components/AppHeader';
+import { CatalogBackupNotice } from '@/components/CatalogBackupNotice';
 import { CatalogShell } from '@/components/CatalogShell';
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorView } from '@/components/ErrorView';
@@ -23,8 +24,15 @@ import { openProduct } from '@/utils/navigation';
 export function ProductListScreen() {
   const [query, setQuery] = useState('');
   const { useSidebar } = useCatalogLayout();
-  const { products, isLoading, isError, errorMessage, refresh, isRefreshing } =
-    useProducts();
+  const {
+    products,
+    isLoading,
+    isError,
+    errorMessage,
+    refresh,
+    isRefreshing,
+    showOfflineCatalogNotice,
+  } = useProducts();
   const dispatch = useAppDispatch();
   const favoriteIds = useFavoriteIds();
 
@@ -64,6 +72,7 @@ export function ProductListScreen() {
             <RefreshButton refreshing={isRefreshing} onPress={refresh} />
           ) : null}
         </View>
+        {showOfflineCatalogNotice && !isLoading ? <CatalogBackupNotice /> : null}
         <View style={styles.gridWrap}>
           {isLoading ? (
             <ProductGridSkeleton />
@@ -109,6 +118,7 @@ export function ProductListScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
+    minWidth: 0,
     backgroundColor: colors.surface,
   },
   searchWrap: {
@@ -125,6 +135,7 @@ const styles = StyleSheet.create({
   },
   gridWrap: {
     flex: 1,
+    minWidth: 0,
     backgroundColor: colors.background,
   },
 });
