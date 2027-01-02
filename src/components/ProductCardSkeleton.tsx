@@ -6,76 +6,62 @@ import { radius, shadows, spacing } from '@/constants/spacing';
 
 interface ProductCardSkeletonProps {
   imageAspectRatio?: number;
+  cardWidth?: number;
 }
 
 export function ProductCardSkeleton({
   imageAspectRatio = 1,
+  cardWidth,
 }: ProductCardSkeletonProps) {
   return (
-    <View style={styles.wrapper}>
+    <View style={[styles.wrapper, cardWidth !== undefined && { width: cardWidth }]}>
       <View style={styles.card}>
-        <View style={styles.imageWrap}>
-          <Skeleton style={[styles.image, { aspectRatio: imageAspectRatio }]} />
-        </View>
+        <Skeleton style={[styles.imageStage, { aspectRatio: imageAspectRatio }]} />
         <View style={styles.content}>
           <Skeleton style={styles.nameLine} />
           <Skeleton style={styles.nameLineShort} />
-          <Skeleton style={styles.priceLine} />
+          <Skeleton style={styles.priceChip} />
         </View>
       </View>
-      <Skeleton style={styles.heart} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   wrapper: {
-    flex: 1,
+    flexGrow: 0,
+    flexShrink: 0,
   },
   card: {
     backgroundColor: colors.surface,
-    borderRadius: radius.lg,
+    borderRadius: radius.xl,
     overflow: 'hidden',
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.border,
-    ...shadows.card,
+    ...shadows.product,
   },
-  imageWrap: {
-    padding: spacing.sm,
-    paddingBottom: 0,
-  },
-  image: {
+  imageStage: {
     width: '100%',
-    borderRadius: radius.md,
   },
   content: {
     paddingHorizontal: spacing.md,
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.md,
-    gap: spacing.xs,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.lg,
+    gap: spacing.md,
   },
   nameLine: {
-    height: 14,
+    height: 12,
     borderRadius: radius.sm,
-    width: '92%',
+    width: '90%',
   },
   nameLineShort: {
-    height: 14,
+    height: 12,
     borderRadius: radius.sm,
-    width: '64%',
+    width: '62%',
   },
-  priceLine: {
-    height: 18,
+  priceChip: {
+    height: 28,
+    width: 88,
     borderRadius: radius.sm,
-    width: '40%',
-    marginTop: spacing.xs,
-  },
-  heart: {
-    position: 'absolute',
-    top: spacing.md,
-    right: spacing.md,
-    width: 32,
-    height: 32,
-    borderRadius: radius.pill,
   },
 });

@@ -3,6 +3,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { ProductImage } from '@/components/ProductImage';
+import { ProductImageScrim } from '@/components/ProductImageScrim';
+import { ProductPriceTag } from '@/components/ProductPriceTag';
 import { colors } from '@/constants/colors';
 import { radius, shadows, spacing } from '@/constants/spacing';
 import { typography } from '@/constants/typography';
@@ -16,7 +18,11 @@ interface ProductCardProps {
   onToggleFavorite?: (product: Product) => void;
   onRemoveFavorite?: (product: Product) => void;
   imageAspectRatio?: number;
+  cardWidth?: number;
 }
+
+const IMAGE_PLACEHOLDER = '#ECECF0';
+const TITLE_BLOCK_HEIGHT = typography.lineHeight.sm * 2 + spacing.xs;
 
 function ProductCardComponent({
   product,
@@ -25,6 +31,7 @@ function ProductCardComponent({
   onToggleFavorite,
   onRemoveFavorite,
   imageAspectRatio = 1,
+  cardWidth,
 }: ProductCardProps) {
   const priceLabel = formatPrice(product.price);
   const showHeart = Boolean(onToggleFavorite || onRemoveFavorite);
@@ -40,7 +47,7 @@ function ProductCardComponent({
   };
 
   return (
-    <View style={styles.wrapper}>
+    <View style={[styles.wrapper, cardWidth !== undefined && { width: cardWidth }]}>
       <Pressable
         onPress={() => onPress(product)}
         style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
@@ -48,24 +55,29 @@ function ProductCardComponent({
         accessibilityLabel={`${product.name}, ${priceLabel}`}
         accessibilityHint="Opens product details"
       >
-        <View style={styles.imageWrap}>
+        <View style={[styles.imageStage, { aspectRatio: imageAspectRatio }]}>
           <ProductImage
             uri={product.image}
-            style={[styles.image, { aspectRatio: imageAspectRatio }]}
+            style={styles.image}
             accessibilityLabel={`${product.name} image`}
           />
+          <ProductImageScrim />
         </View>
         <View style={styles.content}>
           <Text style={styles.name} numberOfLines={2}>
             {product.name}
           </Text>
-          <Text style={styles.price}>{priceLabel}</Text>
+          <ProductPriceTag label={priceLabel} />
         </View>
       </Pressable>
       {showHeart ? (
         <Pressable
           onPress={handleHeartPress}
-          style={({ pressed }) => [styles.heartButton, pressed && styles.cardPressed]}
+          style={({ pressed }) => [
+            styles.heartButton,
+            filled && styles.heartButtonActive,
+            pressed && styles.heartPressed,
+          ]}
           accessibilityRole="button"
           accessibilityLabel={
             filled
@@ -76,7 +88,7 @@ function ProductCardComponent({
         >
           <Ionicons
             name={filled ? 'heart' : 'heart-outline'}
-            size={18}
+            size={17}
             color={colors.favorite}
           />
         </Pressable>
@@ -89,59 +101,61 @@ export const ProductCard = memo(ProductCardComponent);
 
 const styles = StyleSheet.create({
   wrapper: {
-    flex: 1,
+    flexGrow: 0,
+    flexShrink: 0,
   },
   card: {
     backgroundColor: colors.surface,
-    borderRadius: radius.lg,
+    borderRadius: radius.xl,
     overflow: 'hidden',
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.border,
-    ...shadows.card,
+    ...shadows.product,
   },
   cardPressed: {
-    opacity: 0.92,
-    transform: [{ scale: 0.995 }],
+    transform: [{ scale: 0.985 }],
+    opacity: 0.97,
   },
-  imageWrap: {
-    padding: spacing.sm,
-    paddingBottom: 0,
+  imageStage: {
+    width: '100%',
+    backgroundColor: IMAGE_PLACEHOLDER,
   },
   image: {
     width: '100%',
-    aspectRatio: 1,
-    borderRadius: radius.md,
-    backgroundColor: '#ECECF0',
+    height: '100%',
   },
   content: {
     paddingHorizontal: spacing.md,
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.md,
-    gap: spacing.xs,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.lg,
+    gap: spacing.md,
   },
   name: {
+    minHeight: TITLE_BLOCK_HEIGHT,
     fontSize: typography.size.sm,
     fontWeight: typography.weight.semibold,
     color: colors.primaryText,
     lineHeight: typography.lineHeight.sm,
-  },
-  price: {
-    fontSize: typography.size.md,
-    fontWeight: typography.weight.bold,
-    color: colors.primary,
+    letterSpacing: -0.2,
   },
   heartButton: {
     position: 'absolute',
-    top: spacing.md,
-    right: spacing.md,
-    width: 32,
-    height: 32,
+    top: spacing.sm,
+    right: spacing.sm,
+    width: 36,
+    height: 36,
     borderRadius: radius.pill,
-    backgroundColor: colors.surface,
+    backgroundColor: 'rgba(255, 255, 255, 0.95)',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'rgba(255, 255, 255, 0.8)',
     ...shadows.header,
+  },
+  heartButtonActive: {
+    backgroundColor: colors.surface,
+  },
+  heartPressed: {
+    opacity: 0.88,
   },
 });

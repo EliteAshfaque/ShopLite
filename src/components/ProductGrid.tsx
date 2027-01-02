@@ -11,6 +11,7 @@ import { ProductCard } from '@/components/ProductCard';
 import { colors } from '@/constants/colors';
 import { GRID_GAP } from '@/constants/layout';
 import { spacing } from '@/constants/spacing';
+import { useProductCardWidth } from '@/hooks/useProductCardWidth';
 import { useProductColumns } from '@/hooks/useProductColumns';
 import type { Product } from '@/types/product';
 
@@ -38,6 +39,7 @@ export function ProductGrid({
   ListEmptyComponent,
 }: ProductGridProps) {
   const columns = useProductColumns();
+  const cardWidth = useProductCardWidth();
 
   const renderItem = useCallback<ListRenderItem<Product>>(
     ({ item }) => (
@@ -48,13 +50,22 @@ export function ProductGrid({
         onToggleFavorite={onToggleFavorite}
         onRemoveFavorite={onRemoveFavorite}
         imageAspectRatio={columns === 1 ? 3 / 2 : 1}
+        cardWidth={cardWidth}
       />
     ),
-    [columns, getIsFavorite, onProductPress, onRemoveFavorite, onToggleFavorite],
+    [
+      cardWidth,
+      columns,
+      getIsFavorite,
+      onProductPress,
+      onRemoveFavorite,
+      onToggleFavorite,
+    ],
   );
 
   return (
     <FlatList
+      style={styles.list}
       key={columns}
       data={products}
       keyExtractor={(item) => item.id}
@@ -87,6 +98,11 @@ function Separator() {
 }
 
 const styles = StyleSheet.create({
+  list: {
+    flex: 1,
+    width: '100%',
+    minWidth: 0,
+  },
   content: {
     padding: spacing.lg,
     paddingBottom: spacing.xxl,
@@ -96,6 +112,7 @@ const styles = StyleSheet.create({
   },
   row: {
     gap: GRID_GAP,
+    justifyContent: 'flex-start',
   },
   separator: {
     height: GRID_GAP,
